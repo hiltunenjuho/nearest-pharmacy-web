@@ -13,6 +13,7 @@ import { filterPharmacies, type PharmacyFilter } from './lib/pharmacyFilters';
 import { getCurrentOpenStatus, getOpeningCountdown } from './lib/openingCountdown';
 import type { SessionPharmacySearch } from './lib/pharmacySession';
 import type { Pharmacy } from './types/pharmacy';
+import { AppSwitcher } from './AppSwitcher';
 
 type Theme = 'light' | 'dark';
 type Language = 'en' | 'fi';
@@ -231,12 +232,10 @@ function App() {
   const [currentTime, setCurrentTime] = useState(() => Date.now());
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
-  const [isAppSwitcherOpen, setIsAppSwitcherOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [infoPage, setInfoPage] = useState<InfoPage>('about');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const appSwitcherButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const copy = messages[language];
   const effectiveTheme = themeOverride ?? (systemPrefersDark ? 'dark' : 'light');
@@ -310,19 +309,6 @@ function App() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMenuOpen]);
-
-  useEffect(() => {
-    if (!isAppSwitcherOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setIsAppSwitcherOpen(false);
-      appSwitcherButtonRef.current?.focus();
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAppSwitcherOpen]);
 
   const handleLocate = async () => {
     if (!navigator.geolocation) {
@@ -402,7 +388,6 @@ function App() {
     setInfoPage('about');
     setIsInfoOpen(true);
     setIsMenuOpen(false);
-    setIsAppSwitcherOpen(false);
   };
 
   const handleThemeToggle = () => {
@@ -416,99 +401,30 @@ function App() {
 
   return (
     <div className="page-shell">
-      {isAppSwitcherOpen && (
-        <button
-          className="app-switcher-backdrop"
-          type="button"
-          aria-label={copy.closeAppSwitcher}
-          tabIndex={-1}
-          onClick={() => {
-            setIsAppSwitcherOpen(false);
-            appSwitcherButtonRef.current?.focus();
-          }}
-        />
-      )}
       <div className="app-shell">
         <header className="topbar">
           <div className="brand-heading">
-            <div className="app-switcher">
-              <button
-                ref={appSwitcherButtonRef}
-                className="app-switcher-toggle"
-                type="button"
-                aria-label={isAppSwitcherOpen ? copy.closeAppSwitcher : copy.openAppSwitcher}
-                aria-expanded={isAppSwitcherOpen}
-                aria-controls="app-switcher-menu"
-                onClick={() => {
-                  setIsAppSwitcherOpen((isOpen) => !isOpen);
-                  setIsMenuOpen(false);
-                }}
-              >
-                <img
-                  className="brand-logo"
-                  src={`${import.meta.env.BASE_URL}pharmacy-logo.svg`}
-                  alt=""
-                />
-              </button>
-              {!isAppSwitcherOpen && (
-                <div className="app-switcher-hint" aria-hidden="true">
-                  <svg viewBox="0 0 16 16">
-                    <path d="m4 10 4-4 4 4" />
-                  </svg>
-                  <span>{copy.appSwitcherHint}</span>
-                </div>
-              )}
-              {isAppSwitcherOpen && (
-                <nav
-                  className="app-switcher-menu"
-                  id="app-switcher-menu"
-                  aria-label={copy.applications}
-                >
-                  <a
-                    className="app-switcher-item"
-                    href="https://hiltunenjuho.github.io/"
-                  >
-                    <img
-                      className="app-switcher-logo"
-                      src={`${import.meta.env.BASE_URL}portfolio-logo.svg`}
-                      alt=""
-                    />
-                    <span className="app-switcher-name app-switcher-name-portfolio">
-                      Portfolio Website
-                    </span>
-                  </a>
-                  <a
-                    className="app-switcher-item is-current"
-                    href="https://hiltunenjuho.github.io/nearest-pharmacy-web/"
-                    aria-current="page"
-                  >
-                    <img
-                      className="app-switcher-logo"
-                      src={`${import.meta.env.BASE_URL}pharmacy-logo.svg`}
-                      alt=""
-                    />
-                    <span className="app-switcher-name app-switcher-name-pharmacy">
-                      Pharmacy Finder
-                    </span>
-                  </a>
-                  <a
-                    className="app-switcher-item"
-                    href="https://hiltunenjuho.github.io/knowdium/"
-                  >
-                    <img
-                      className="app-switcher-logo"
-                      src={`${import.meta.env.BASE_URL}knowdium-logo.svg`}
-                      alt=""
-                    />
-                    <img
-                      className="app-switcher-name app-switcher-wordmark"
-                      src={`${import.meta.env.BASE_URL}Honk-styled-text-transparent-1x-319x81px.png`}
-                      alt="knowdium!"
-                    />
-                  </a>
-                </nav>
-              )}
-            </div>
+            <AppSwitcher
+              currentApp="pharmacy"
+              labels={{
+                open: copy.openAppSwitcher,
+                close: copy.closeAppSwitcher,
+                menu: copy.applications,
+                hint: copy.appSwitcherHint,
+                portfolio: "Portfolio",
+                pharmacy: "Pharmacy Finder",
+                knowdium: "knowdium!",
+                shifty: "Shifty",
+              }}
+              assets={{
+                portfolio: `${import.meta.env.BASE_URL}portfolio-logo.svg`,
+                pharmacy: `${import.meta.env.BASE_URL}pharmacy-logo.svg`,
+                knowdium: `${import.meta.env.BASE_URL}knowdium-logo.svg`,
+                knowdiumWordmark: `${import.meta.env.BASE_URL}Honk-styled-text-transparent-1x-319x81px.png`,
+                shifty: `${import.meta.env.BASE_URL}shifty-logo.svg`,
+              }}
+              onOpen={() => setIsMenuOpen(false)}
+            />
             <div>
               <div className="eyebrow">Juho Hiltunen</div>
               <h1>Pharmacy Finder</h1>
@@ -570,7 +486,6 @@ function App() {
               aria-label={isMenuOpen ? copy.closeMenu : copy.menuControl}
               onClick={() => {
                 setIsMenuOpen((isOpen) => !isOpen);
-                setIsAppSwitcherOpen(false);
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -1,8 +1,13 @@
 # Pharmacy Finder Web
 
-React, TypeScript, and Vite web client for the Pharmacy Finder portfolio project.
+React, TypeScript, Vite, and Cloudflare Worker web companion to the
+[Pharmacy Finder iOS app](https://github.com/hiltunenjuho/nearest-pharmacy-ios).
 
-[Open the live GitHub Pages demo](https://hiltunenjuho.github.io/nearest-pharmacy-web/).
+## Live Demo and Status
+
+**[Open the live GitHub Pages demo](https://hiltunenjuho.github.io/nearest-pharmacy-web/).**
+Both the web and iOS repositories provide clients for the same public Worker
+endpoint and Google Places pharmacy-search flow.
 
 ## Screenshots
 
@@ -12,7 +17,7 @@ React, TypeScript, and Vite web client for the Pharmacy Finder portfolio project
 </p>
 <p align="center"><em>The current desktop interface, captured in both appearance modes.</em></p>
 
-## Features
+## Key Features
 
 - Uses browser geolocation to search around the user's current position anywhere in the world
 - Searches Google Places API (New) within a maximum 50 km radius and returns up to 10 nearby pharmacies, ranked by distance
@@ -26,7 +31,13 @@ React, TypeScript, and Vite web client for the Pharmacy Finder portfolio project
 - Includes a portfolio-style footer and a responsive layout
 - The Worker validates coordinates and language, allows configured browser origins, and rate-limits searches to 8 requests per client IP per 60 seconds
 
-## Code layout
+## Technology Stack
+
+- React 18, TypeScript, Vite, and Vitest
+- Cloudflare Workers and Wrangler
+- Google Places API (New) through the Worker
+
+## Architecture and Code Layout
 
 - `src/App.tsx` contains the page state and interface.
 - `src/lib/` contains location, API-client, and link helpers.
@@ -37,7 +48,10 @@ Google Maps Demo Key searches are available without a billing account, but the k
 
 The web app keeps the last successful search location and results in that browser tab's `sessionStorage` so they survive a refresh and can be reused; the session data is cleared when the tab closes. The iOS app keeps the current search location and results in memory only. The Worker does not persist coordinates or results and sends responses with caching disabled. The browser sends search coordinates to the Worker, which forwards them to Google Places. The Google Maps Demo Key must remain a Cloudflare Worker secret; never put it in frontend configuration or source control. The Worker endpoint is public, CORS is not authentication, and rate limiting is not a production security boundary.
 
-## Local development
+## Requirements and Local Setup
+
+Use Node.js 20 and npm, matching the GitHub Pages workflow, plus a Google Maps
+Demo Key for the local Worker.
 
 1. Install dependencies:
 
@@ -59,9 +73,18 @@ The web app keeps the last successful search location and results in that browse
    ```
 
 Vite proxies local `/api` requests to the Worker on port 8787.
-To point the web client at the deployed Worker instead, copy `.env.example` to `.env`. That file contains only the public endpoint, not the Google key.
+To point the web client at the deployed Worker instead, copy `.env.example` to
+`.env`. That file contains only the public endpoint, not the Google key.
 
-## Deployment
+## Environment and Secrets
+
+- `GOOGLE_MAPS_DEMO_KEY`: a Cloudflare Worker secret; never commit it or expose
+  it through frontend configuration.
+- `VITE_PHARMACY_API_URL`: optional public Worker endpoint embedded in the web
+  build.
+- `ALLOWED_ORIGINS`: configured in `wrangler.toml`; CORS is not authentication.
+
+## GitHub Actions and Deployment
 
 The Worker is deployed at `https://pharmacy-finder-api.juho-m-hiltunen.workers.dev/api/pharmacies/search`. Its endpoint is public; the Google key is not.
 
@@ -84,12 +107,18 @@ To deploy Worker changes:
 
 The GitHub Pages workflow publishes changes pushed to `main` and can also be started manually. It uses the repository variable `VITE_PHARMACY_API_URL` when set and otherwise defaults to the deployed Worker endpoint.
 
-Do not expose the Google Maps Demo Key through `VITE_*` variables, static files, or GitHub Pages configuration. The Worker endpoint itself is public and the Demo Key's daily quota is the final usage cap.
+The GitHub Pages workflow uses Node.js 20 and deploys from `main`. Cloudflare
+Worker deployment is a separate manual Wrangler step. Do not expose the Google
+Maps Demo Key through `VITE_*` variables, static files, or GitHub Pages
+configuration. The Worker endpoint itself is public and the Demo Key's daily
+quota is the final usage cap.
 
-## Tests
+## Test, Build, and Preview
 
 ```bash
 npm test
+npm run build
+npm run preview
 ```
 
 ## License
@@ -100,4 +129,4 @@ Application code is available under the [MIT License](./LICENSE). Google Maps co
 - [GitHub](https://github.com/hiltunenjuho)
 - [LinkedIn](https://www.linkedin.com/in/hiltunenjuho/)
 - [Web repository](https://github.com/hiltunenjuho/nearest-pharmacy-web)
-- [iOS SwiftUI app](https://github.com/hiltunenjuho/nearest-pharmacy-ios)
+- [Companion iOS SwiftUI app](https://github.com/hiltunenjuho/nearest-pharmacy-ios)
