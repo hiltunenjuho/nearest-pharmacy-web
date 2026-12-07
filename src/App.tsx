@@ -411,10 +411,10 @@ function App() {
                 close: copy.closeAppSwitcher,
                 menu: copy.applications,
                 hint: copy.appSwitcherHint,
-                portfolio: "Portfolio",
+                portfolio: "Portfolio Website",
                 pharmacy: "Pharmacy Finder",
                 knowdium: "knowdium!",
-                shifty: "Shifty",
+                shifty: "shifty",
               }}
               assets={{
                 portfolio: `${import.meta.env.BASE_URL}portfolio-logo.svg`,
