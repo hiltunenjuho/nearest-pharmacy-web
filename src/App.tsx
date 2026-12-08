@@ -431,14 +431,6 @@ function App() {
             </div>
           </div>
           <button
-            className="utility-button info-button"
-            type="button"
-            onClick={handleOpenInfo}
-            aria-label={copy.openInfo}
-          >
-            <span aria-hidden="true">i</span>
-          </button>
-          <button
             className="primary-button"
             type="button"
             onClick={handleLocate}
@@ -478,6 +470,14 @@ function App() {
             </button>
           </div>
           <div className="header-menu" ref={menuRef}>
+            <button
+              className="utility-button info-button"
+              type="button"
+              onClick={handleOpenInfo}
+              aria-label={copy.openInfo}
+            >
+              <span aria-hidden="true">i</span>
+            </button>
             <button
               className="menu-toggle"
               type="button"
